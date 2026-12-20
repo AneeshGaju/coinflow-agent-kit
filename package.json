@@ -1,0 +1,26 @@
+{
+  "name": "coinflow-agent-kit",
+  "version": "0.1.0",
+  "description": "Let AI agents take payments through Coinflow: typed API client, MCP server with spend caps, webhook signature verification with replay protection (TypeScript and Python), and an offline Coinflow mock",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run && python3 -m unittest discover -s python -p 'test_*.py'",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "demo": "tsx demo/run-demo.ts",
+    "mcp": "tsx src/mcp-stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

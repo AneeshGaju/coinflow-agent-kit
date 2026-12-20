@@ -1,0 +1,186 @@
+{
+  "description": "Coinflow-Signature verification vectors (unofficial)",
+  "secret": "whsec_test_validation_key_0001",
+  "now": 1781035200,
+  "toleranceSec": 300,
+  "cases": [
+    {
+      "name": "valid",
+      "header": "t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_spaces_after_commas",
+      "header": "t=1781035200, v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_second_of_two_signatures",
+      "header": "t=1781035200,v1=0000000000000000000000000000000000000000000000000000000000000000,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_unknown_scheme_ignored",
+      "header": "t=1781035200,v0=abc,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_uppercase_hex",
+      "header": "t=1781035200,v1=939071BCF1B51DA3AF7BCF2DB6FB52402EB15FC567F6ECBEAE6A414630A5A3C3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_at_tolerance_edge",
+      "header": "t=1781034900,v1=ab89094788cc37350919a8323e47cbab1e43f9513fea183cf8b52a0b0c3326cf",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "valid_rotated_key",
+      "header": "t=1781035200,v1=7dd3d92edf778e8bab1b64862e4e5c7b9c89f948318eb135530cb6b992550d75",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "secrets": [
+        "whsec_test_validation_key_0001",
+        "whsec_test_validation_key_0002"
+      ],
+      "expect": "ok"
+    },
+    {
+      "name": "tampered_body_amount",
+      "header": "t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":250000,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "reserialized_body",
+      "header": "t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\n  \"eventType\": \"Settled\",\n  \"category\": \"Purchase\",\n  \"created\": \"2026-06-09T20:00:00.000Z\",\n  \"data\": {\n    \"id\": \"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\n    \"subtotal\": {\n      \"cents\": 2500,\n      \"currency\": \"USD\"\n    },\n    \"total\": {\n      \"cents\": 2546,\n      \"currency\": \"USD\"\n    },\n    \"merchantId\": \"testtest\",\n    \"customerId\": \"user-42\",\n    \"webhookInfo\": {\n      \"orderId\": \"ord_1\"\n    }\n  }\n}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "wrong_secret",
+      "header": "t=1781035200,v1=7dd3d92edf778e8bab1b64862e4e5c7b9c89f948318eb135530cb6b992550d75",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "timestamp_swapped",
+      "header": "t=1781035201,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "short_signature",
+      "header": "t=1781035200,v1=abc123",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "non_hex_signature",
+      "header": "t=1781035200,v1=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "stale_replay",
+      "header": "t=1781034899,v1=a3e25e0e37700e2e5c9dbf76e346377a68fe77ac3f71cf0742ffa50ed0efe597",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "stale"
+    },
+    {
+      "name": "replay_one_day_later",
+      "header": "t=1780948800,v1=a89e9f824c1ac592233fd57787beda30e18d37a8d4b91f7ddfe12f3d10bbb612",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "stale"
+    },
+    {
+      "name": "from_future",
+      "header": "t=1781035501,v1=3d55f2e36bbb8dc6f1393662196b76833f016b3fabf742449d8396b4b87e5b04",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "from_future"
+    },
+    {
+      "name": "missing_header",
+      "header": "",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "missing_header"
+    },
+    {
+      "name": "no_v1",
+      "header": "t=1781035200",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "no_signature"
+    },
+    {
+      "name": "no_t",
+      "header": "v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "duplicate_t",
+      "header": "t=1781035200,t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "t_not_number",
+      "header": "t=yesterday,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "part_without_equals",
+      "header": "t=1781035200,939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "bom_before_t",
+      "header": "﻿t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "nel_after_v1",
+      "header": "t=1781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "no_break_space_before_v1",
+      "header": "t=1781035200, v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "no_signature"
+    },
+    {
+      "name": "tab_before_v1",
+      "header": "t=1781035200,\tv1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    },
+    {
+      "name": "t_arabic_indic_digits",
+      "header": "t=١٧٨١٠٣٥٢٠٠,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "malformed_header"
+    },
+    {
+      "name": "t_leading_zeros_signature_over_normalized_t",
+      "header": "t=001781035200,v1=939071bcf1b51da3af7bcf2db6fb52402eb15fc567f6ecbeae6a414630a5a3c3",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "bad_signature"
+    },
+    {
+      "name": "t_leading_zeros_signed_as_sent",
+      "header": "t=001781035200,v1=0fa560e9120649c50b939a5395d6584abdb5ee67da55a982572cb25a5aa85d66",
+      "body": "{\"eventType\":\"Settled\",\"category\":\"Purchase\",\"created\":\"2026-06-09T20:00:00.000Z\",\"data\":{\"id\":\"78f9be3f-691f-4f8c-82f7-c70221b006e7\",\"subtotal\":{\"cents\":2500,\"currency\":\"USD\"},\"total\":{\"cents\":2546,\"currency\":\"USD\"},\"merchantId\":\"testtest\",\"customerId\":\"user-42\",\"webhookInfo\":{\"orderId\":\"ord_1\"}}}",
+      "expect": "ok"
+    }
+  ]
+}
